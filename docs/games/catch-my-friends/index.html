@@ -27,10 +27,12 @@
   #app { position: relative; isolation: isolate; height: 100%; height: 100dvh; display: flex; flex-direction: column; background: linear-gradient(#7cc8f5, #d8f1ff); }
   #app[data-world="peppa"] { background: linear-gradient(#8fd6ff, #e9f9ff); }
   #app[data-world="guppies"] { background: linear-gradient(#2fa9d6, #8fe3e6); }
+  #app[data-world="paw"] { background: linear-gradient(#5fb0f0, #fdf3c4); }
 
   .night #app { background: linear-gradient(#0b1440, #3b3f86); }
   .night #app[data-world="peppa"] { background: linear-gradient(#101a4d, #51489a); }
   .night #app[data-world="guppies"] { background: linear-gradient(#04203f, #0f5a7c); }
+  .night #app[data-world="paw"] { background: linear-gradient(#0d1b48, #3d4f8f); }
   .night #ground { filter: brightness(.55); }
   .night #speeds { color: #fff; }
 
@@ -60,6 +62,7 @@
   #ground { position: absolute; inset: auto 0 0 0; height: 64px; background: #6cc04a; border-top: 5px solid #3f8f2b; }
   [data-world="peppa"] #ground { height: 90px; border-radius: 50% 50% 0 0 / 60% 60% 0 0; left: -10%; right: -10%; background: #7ed057; }
   [data-world="guppies"] #ground { background: #f3dc9b; border-color: #cfae5e; }
+  [data-world="paw"] #ground { background: #8fd16a; border-color: #4f9a36; }
 
   .friend { position: absolute; left: 0; top: 0; width: 170px; text-align: center; will-change: transform; }
   .bubble { position: relative; width: 150px; height: 150px; margin: 0 auto; border-radius: 50%; border: 4px solid #fff; background: radial-gradient(circle at 30% 25%, #ffffffd9 0 8%, #ffffff66 22%, #ffffff40 60%, #ffffff80); }
@@ -80,6 +83,8 @@
   #score { padding: 4px 16px; border-radius: 16px; background: #17324d; color: #ffd43b; font-size: 24px; white-space: nowrap; }
   .mode { font-size: 20px; }
   .mode button { padding: 8px 15px; }
+  .mode label { white-space: nowrap; }
+  .mode select { font: inherit; color: inherit; max-width: 100%; padding: 8px 10px; border: 3px solid #17324d; border-radius: 16px; background: #fff; color: #17324d; cursor: pointer; }
   .mode button[aria-pressed="true"] { background: #1c7c3c; color: #fff; }
 
   #wordDone { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: #ffffffb8; }
@@ -103,11 +108,14 @@
   .screen { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 26px; padding: 20px; text-align: center; background: linear-gradient(#7cc8f5, #e4f6ff 65%, #8ed36a 65%); overflow: auto; }
   .screen h1 { font-size: clamp(38px, 6vw, 68px); color: #fff; -webkit-text-stroke: 10px #17324d; paint-order: stroke fill; }
   .screen p { font-size: 23px; }
-  .cards { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; }
-  .cards button { width: 225px; padding: 16px 10px; font-size: 24px; border-radius: 26px; overflow-wrap: anywhere; }
+  .cards { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; max-width: 1240px; }
+  .cards button { width: 180px; padding: 10px 8px; font-size: 20px; border-radius: 22px; overflow-wrap: anywhere; }
   .cards button:hover { transform: translateY(-4px); }
+  #playAgain { display: flex; align-items: center; gap: 12px; padding: 8px 26px 8px 14px; font-size: 26px; border-radius: 40px; background: #1c7c3c; color: #fff; box-shadow: 0 5px 0 #17324d; }
+  #playAgain .faces { margin: 0; gap: 2px; }
+  #playAgain .faces img { width: 50px; height: 52px; }
   .faces { display: flex; justify-content: center; margin-bottom: 8px; }
-  .faces img { width: 68px; height: 72px; object-fit: contain; }
+  .faces img { width: 54px; height: 58px; object-fit: contain; }
   .night #menu, .night #win { color: #fff; background: linear-gradient(#0b1440, #4a4796 65%, #2a5d3b 65%); }
   .night #party .word { color: #17324d; }
   .night #wordDone { background: #ffffffe0; }
@@ -157,11 +165,15 @@
     .bar { gap: 7px; }
     .mode { font-size: 16px; }
     .mode button { padding: 6px 10px; border-width: 2px; }
+    .mode select { padding: 5px 6px; border-width: 2px; border-radius: 12px; }
     #openPacks, #skyButton, #menu .toggles button { padding: 7px 12px; font-size: 15px; border-width: 2px; }
     .cards { gap: 10px; }
-    .cards button { width: min(168px, 45vw); padding: 9px 6px; font-size: 18px; border-radius: 18px; }
+    .cards { gap: 8px; }
+    #playAgain { font-size: 19px; padding: 5px 18px 5px 10px; gap: 8px; }
+    #playAgain .faces img { width: 36px; height: 38px; }
+    .cards button { width: min(150px, calc((100vw - 40px) / 3)); padding: 6px 3px; font-size: 14px; border-radius: 14px; border-width: 2px; }
     .faces { margin-bottom: 4px; }
-    .faces img { width: 48px; height: 52px; }
+    .faces img { width: min(42px, calc((100vw - 60px) / 9)); height: 42px; }
     #party { gap: 6px; }
     #party > div { width: 84px; font-size: 13px; }
     #party img { width: 68px; height: 68px; }
@@ -196,6 +208,7 @@
 
 <div id="menu" class="screen">
   <h1>Catch My Friends!</h1>
+  <button id="playAgain" hidden></button>
   <div class="bar mode">Game:
     <button id="namesGame">Catch by name</button>
     <button id="wordsGame">Spell words</button>
@@ -203,10 +216,12 @@
   <div class="bar mode" id="amounts">Type:</div>
   <div class="bar mode" id="wordsBar">Each friend gives one letter.
     <button id="openWords">Change the words</button>
+    <label>Say: <select id="wordVoice"></select></label>
   </div>
   <div class="bar mode">How many?
     <button id="tenMode"></button>
     <button id="infiniteMode">Infinite</button>
+    <label>Light up the key: <select id="keyHint"></select></label>
   </div>
   <div class="cards" id="worlds"></div>
   <div class="bar"><button id="openPacks">Picture packs</button><button id="skyButton"></button><div class="toggles"></div></div>
@@ -290,7 +305,9 @@ const PICTURES = {
     "Uncle Rad": "images/bluey/uncle-rad.webp",
     "Uncle Stripe": "images/bluey/uncle-stripe.webp",
     "Wendy": "images/bluey/wendy.webp",
-    "Winnie": "images/bluey/winnie.webp"
+    "Winnie": "images/bluey/winnie.webp",
+    "Grandad": "images/bluey/grandad.webp",
+    "Unicorse": "images/bluey/unicorse.webp"
   },
   "peppa": {
     "Peppa Pig": "images/peppa/peppa-pig.webp",
@@ -321,9 +338,173 @@ const PICTURES = {
     "Nonny": "images/guppies/nonny.webp",
     "Zooli": "images/guppies/zooli.webp",
     "Bubble Puppy": "images/guppies/bubble-puppy.webp"
+  },
+  "paw": {
+    "Chase": "images/paw/chase.webp",
+    "Marshall": "images/paw/marshall.webp",
+    "Skye": "images/paw/skye.webp",
+    "Rubble": "images/paw/rubble.webp",
+    "Rocky": "images/paw/rocky.webp",
+    "Zuma": "images/paw/zuma.webp",
+    "Everest": "images/paw/everest.webp",
+    "Tracker": "images/paw/tracker.webp",
+    "Ryder": "images/paw/ryder.webp",
+    "Liberty": "images/paw/liberty.webp",
+    "Rex": "images/paw/rex.webp",
+    "Mayor Goodway": "images/paw/mayor-goodway.webp",
+    "Mayor Humdinger": "images/paw/mayor-humdinger.webp",
+    "Chickaletta": "images/paw/chickaletta.webp",
+    "Cap'n Turbot": "images/paw/capn-turbot.webp",
+    "Farmer Al": "images/paw/farmer-al.webp",
+    "Wally": "images/paw/wally.webp",
+    "Roxi": "images/paw/roxi.webp",
+    "Coral": "images/paw/coral.webp",
+    "Sweetie": "images/paw/sweetie.webp"
+  },
+  "spidey": {
+    "Spidey": "images/spidey/spidey.webp",
+    "Spin": "images/spidey/spin.webp",
+    "Ghosty": "images/spidey/ghosty.webp",
+    "Ant-Man": "images/spidey/ant-man.webp",
+    "Black Cat": "images/spidey/black-cat.webp",
+    "Black Panther": "images/spidey/black-panther.webp",
+    "Doc Ock": "images/spidey/doc-ock.webp",
+    "Electro": "images/spidey/electro.webp",
+    "Gobby": "images/spidey/gobby.webp",
+    "Hulk": "images/spidey/hulk.webp",
+    "Iron Man": "images/spidey/iron-man.webp",
+    "Ms Marvel": "images/spidey/ms-marvel.webp",
+    "Reptil": "images/spidey/reptil.webp",
+    "Rhino": "images/spidey/rhino.webp",
+    "Sandman": "images/spidey/sandman.webp",
+    "Trace-E": "images/spidey/trace-e.webp",
+    "Twist-E": "images/spidey/twist-e.webp",
+    "Wasp": "images/spidey/wasp.webp",
+    "Webster": "images/spidey/web-ster.webp",
+    "Zola": "images/spidey/zola.webp"
+  },
+  "robocar": {
+    "Poli": "images/robocar/poli.webp",
+    "Amber": "images/robocar/amber.webp",
+    "Roy": "images/robocar/roy.webp",
+    "Bruny": "images/robocar/bruny.webp",
+    "Bucky": "images/robocar/bucky.webp",
+    "Camp": "images/robocar/camp.webp",
+    "Cap": "images/robocar/cap.webp",
+    "Carey": "images/robocar/carey.webp",
+    "Cleany": "images/robocar/cleany.webp",
+    "Droney": "images/robocar/droney.webp",
+    "Helly": "images/robocar/helly.webp",
+    "Jin": "images/robocar/jin.webp",
+    "Keaton": "images/robocar/keaton.webp",
+    "Lifty": "images/robocar/lifty.webp",
+    "Mark": "images/robocar/mark.webp",
+    "Max": "images/robocar/max.webp",
+    "Mini": "images/robocar/mini.webp",
+    "Posty": "images/robocar/posty.webp",
+    "Sandy": "images/robocar/sandy.webp",
+    "Spooky": "images/robocar/spooky.webp",
+    "Truck X": "images/robocar/truck-x.webp"
+  },
+  "blippi": {
+    "Blippi": "images/blippi/blippi.webp",
+    "Meekah": "images/blippi/meekah.webp",
+    "Excavator": "images/blippi/excavator.webp",
+    "Monster Truck": "images/blippi/monster-jam.webp"
+  },
+  "cocomelon": {
+    "J.J.": "images/cocomelon/j-j.webp",
+    "Yoyo": "images/cocomelon/yoyo.webp",
+    "Tomtom": "images/cocomelon/tomtom.webp",
+    "Bella": "images/cocomelon/bella.webp",
+    "Boba": "images/cocomelon/boba.webp",
+    "Cece": "images/cocomelon/cece.webp",
+    "Cody": "images/cocomelon/cody.webp",
+    "Grandma": "images/cocomelon/grandma.webp",
+    "Grandpa": "images/cocomelon/grandpa.webp",
+    "Jellybean": "images/cocomelon/jellybean.webp",
+    "Melissa": "images/cocomelon/melissa.webp",
+    "Mochi": "images/cocomelon/mochi.webp",
+    "Nico": "images/cocomelon/nico.webp",
+    "Patrick": "images/cocomelon/patrick.webp",
+    "Wally Wolf": "images/cocomelon/wally.webp"
+  },
+  "firebuds": {
+    "Bo": "images/firebuds/bo-bayani.webp",
+    "Jayden": "images/firebuds/jayden-jones.webp",
+    "Violet": "images/firebuds/violet-vega-vaughn.webp",
+    "Axl": "images/firebuds/axl-ambrose.webp",
+    "Bang": "images/firebuds/bang.webp",
+    "Bubba": "images/firebuds/bubba.webp",
+    "Cory": "images/firebuds/cory.webp",
+    "Flash": "images/firebuds/flash-fireson.webp",
+    "Halo": "images/firebuds/halo.webp",
+    "Harry": "images/firebuds/harry-haphazard.webp",
+    "Iggy": "images/firebuds/iggy-irons.webp",
+    "Piston": "images/firebuds/piston-porter.webp",
+    "Pow": "images/firebuds/pow.webp",
+    "Rod": "images/firebuds/rod-royce.webp"
+  },
+  "gabby": {
+    "Gabby": "images/gabby/gabby.webp",
+    "Pandy Paws": "images/gabby/pandy-paws.webp",
+    "Cakey": "images/gabby/cakey.webp",
+    "Baby Box": "images/gabby/baby-box.webp",
+    "Carlita": "images/gabby/carlita.webp",
+    "Catrat": "images/gabby/catrat.webp",
+    "DJ Catnip": "images/gabby/dj-catnip.webp",
+    "Kitty Fairy": "images/gabby/kitty-fairy.webp",
+    "Kitty Narwhal": "images/gabby/kitty-narwhal.webp",
+    "Mama Box": "images/gabby/mama-box.webp",
+    "Marty": "images/gabby/marty-the-party-cat.webp",
+    "Mercat": "images/gabby/mercat.webp",
+    "Pillow Cat": "images/gabby/pillow-cat.webp",
+    "The Doodads": "images/gabby/the-doodads.webp"
+  },
+  "mickey": {
+    "Mickey": "images/mickey/mickey.webp",
+    "Minnie": "images/mickey/minnie.webp",
+    "Donald": "images/mickey/donald.webp",
+    "Boodles": "images/mickey/boodles.webp",
+    "Butch": "images/mickey/butch.webp",
+    "Chip and Dale": "images/mickey/chip-and-dale.webp",
+    "Clarabelle": "images/mickey/clarabelle.webp",
+    "Daisy": "images/mickey/daisy.webp",
+    "Figaro": "images/mickey/figaro.webp",
+    "Goofles": "images/mickey/goofles.webp",
+    "Goofy": "images/mickey/goofy.webp",
+    "Hilda": "images/mickey/hilda.webp",
+    "Ludwig Von Drake": "images/mickey/ludwig-von-drake.webp",
+    "Martian Mickey": "images/mickey/martian-mickey.webp",
+    "Martian Minnie": "images/mickey/martian-minnie.webp",
+    "Mortimer": "images/mickey/mortimer.webp",
+    "Pete": "images/mickey/pete.webp",
+    "Pluto": "images/mickey/pluto.webp",
+    "Quoodles": "images/mickey/quoodles.webp",
+    "Sheamus": "images/mickey/sheamus.webp",
+    "Toodles": "images/mickey/toodles.webp",
+    "Willie": "images/mickey/willie.webp",
+    "Woodles": "images/mickey/woodles.webp"
+  },
+  "puppy": {
+    "Bingo Pug": "images/puppy/bingo.webp",
+    "Rolly": "images/puppy/rolly.webp",
+    "Hissy": "images/puppy/hissy.webp",
+    "Ana": "images/puppy/ana.webp",
+    "Bob": "images/puppy/bob.webp",
+    "Bulworth": "images/puppy/bulworth.webp",
+    "Cagey": "images/puppy/cagey.webp",
+    "Captain Dog": "images/puppy/captain-dog.webp",
+    "Cupcake": "images/puppy/cupcake.webp",
+    "Keia": "images/puppy/keia.webp",
+    "Lollie": "images/puppy/lollie.webp",
+    "Olivia": "images/puppy/olivia.webp",
+    "Rufus": "images/puppy/rufus.webp"
   }
 };
+let VOICE = {}; // recorded clips, loaded just after the page opens
 </script>
+<script src="voice.js" async></script>
 <script>
 /* ---------- settings ---------- */
 const FRIENDS_PER_ROUND = 10;
@@ -335,6 +516,13 @@ const AMOUNTS = [
   { label: '1 letter', count: 1 }, { label: '2', count: 2 }, { label: '3', count: 3 }, { label: '4', count: 4 },
   { label: '25%', percent: 25 }, { label: '50%', percent: 50 }, { label: '75%', percent: 75 }, { label: 'Whole name', percent: 100 },
 ];
+// When the key to press lights up: seconds to wait, or never.
+const KEY_HINTS = [['Right away', 0], ['After 3 seconds', 3], ['After 5 seconds', 5], ['After 10 seconds', 10], ['After 20 seconds', 20], ['Never', Infinity]];
+// What is said when a friend gives a letter to a word.
+const WORD_VOICES = [['Letter and name (E, Emily)', 'name'], ['Just the letter (E)', 'letter'], ['Letter sound (eh, eh, Emily)', 'sound']];
+// How each letter sounds, for friends without a recorded clip.
+const LETTER_SOUNDS = { A: 'ah', B: 'buh', C: 'kuh', D: 'duh', E: 'eh', F: 'fuh', G: 'guh', H: 'huh', I: 'ih', J: 'juh', K: 'kuh', L: 'luh', M: 'muh',
+  N: 'nuh', O: 'o', P: 'puh', Q: 'kwuh', R: 'ruh', S: 'suh', T: 'tuh', U: 'uh', V: 'vuh', W: 'wuh', X: 'ks', Y: 'yuh', Z: 'zuh' };
 const MAX_ON_SCREEN = 3;
 const ARRIVE_SECONDS = 0.8; // a friend slides in from the top first, and cannot be caught until then
 const SPEEDS = [['Snail', 36], ['Turtle', 26], ['Slow', 18], ['Easy', 12], ['Normal', 8]]; // seconds to reach the ground
@@ -347,6 +535,15 @@ const WORLDS = {
   bluey: { title: 'Bluey', friends: PICTURES.bluey },
   peppa: { title: 'Peppa Pig', friends: PICTURES.peppa },
   guppies: { title: 'Bubble Guppies', friends: PICTURES.guppies },
+  paw: { title: 'Paw Patrol', friends: PICTURES.paw },
+  spidey: { title: "Spidey and Friends", friends: PICTURES.spidey },
+  robocar: { title: "Robocar Poli", friends: PICTURES.robocar },
+  blippi: { title: "Blippi", friends: PICTURES.blippi },
+  cocomelon: { title: "Cocomelon", friends: PICTURES.cocomelon },
+  firebuds: { title: "Firebuds", friends: PICTURES.firebuds },
+  gabby: { title: "Gabby's Dollhouse", friends: PICTURES.gabby },
+  mickey: { title: "Mickey Mouse", friends: PICTURES.mickey },
+  puppy: { title: "Puppy Dog Pals", friends: PICTURES.puppy },
 };
 
 /* ---------- page pieces ---------- */
@@ -386,13 +583,23 @@ function drawMenu() {
   buildShows();
   $('worlds').innerHTML = '';
   for (const [id, show] of Object.entries(shows)) {
-    const names = id === 'all' ? ['Bluey', 'Peppa Pig', 'Molly'] : Object.keys(show.friends).slice(0, 3);
+    const names = id === 'all' ? ['Bluey', 'Peppa Pig', 'Chase'] : Object.keys(show.friends).slice(0, 3);
     const button = document.createElement('button');
     button.innerHTML = `<div class="faces">${names.map((name) => face(name, id)).join('')}</div>${escapeHtml(show.title)}`;
     button.onclick = () => startRound(id);
     $('worlds').append(button);
   }
+  showPlayAgain();
 }
+// The big button at the top plays the last show again, so it does not have to be found in the list.
+function showPlayAgain() {
+  const show = shows[saved.lastShow];
+  $('playAgain').hidden = !show;
+  if (!show) return;
+  const names = saved.lastShow === 'all' ? ['Bluey', 'Peppa Pig', 'Chase'] : Object.keys(show.friends).slice(0, 3);
+  $('playAgain').innerHTML = `<div class="faces">${names.map((name) => face(name, saved.lastShow)).join('')}</div>Play ${escapeHtml(show.title)} again`;
+}
+$('playAgain').onclick = () => startRound(saved.lastShow);
 
 /* ---------- picture packs: kept in this browser, and can be saved to a file ---------- */
 let packs = []; // { id, name, on, friends: [{ name, src, photo, show }] }, where show is optional
@@ -667,6 +874,16 @@ function lettersToType(total) {
   return Math.min(total, count || Math.ceil(total * percent / 100));
 }
 
+// A drop-down list for a setting. It keeps the position in the list of choices.
+function chooser(id, choices, key) {
+  if (!choices[saved[key]]) saved[key] = 0;
+  $(id).innerHTML = choices.map(([label]) => `<option>${label}</option>`).join('');
+  $(id).selectedIndex = saved[key];
+  $(id).onchange = () => { saved[key] = $(id).selectedIndex; save(); $(id).blur(); };
+}
+chooser('keyHint', KEY_HINTS, 'keyHint');
+chooser('wordVoice', WORD_VOICES, 'wordVoice');
+
 /* ---------- the list of words to spell ---------- */
 const wordsToSpell = () => (saved.words?.length ? saved.words : STARTER_WORDS);
 function readWords(text) {
@@ -711,7 +928,7 @@ for (const holder of document.querySelectorAll('.toggles')) {
       save();
       showToggles();
       if (key === 'noMusic') restartTune();
-      else if (saved.muted) window.speechSynthesis?.cancel();
+      else if (saved.muted) hush();
       button.blur();
     };
     toggles.push({ button, label, key });
@@ -800,14 +1017,14 @@ function moveSky(dt) {
 setInterval(setSky, 60000); // day turns to night while playing
 
 /* ---------- sound effects ---------- */
-let audio, musicBus, soundBus;
+let audio, musicBus, soundBus, voiceBus;
 // Browsers only allow sound after the first click or key press.
 function wakeAudio() {
   if (!audio) {
     audio = new AudioContext();
     const limiter = audio.createDynamicsCompressor();
     limiter.connect(audio.destination);
-    [musicBus, soundBus] = [MUSIC_VOLUME, 1].map((volume) => {
+    [musicBus, soundBus, voiceBus] = [MUSIC_VOLUME, 1, 1].map((volume) => {
       const bus = audio.createGain();
       bus.gain.value = volume;
       bus.connect(limiter);
@@ -898,8 +1115,17 @@ const TUNES = {
   rowboat: { bpm: 220, key: 0, chordBeats: 3,
     melody: 'C4:3 C4:3 C4:2 D4 E4:3 E4:2 D4 E4:2 F4 G4:6 C5 C5 C5 G4 G4 G4 E4 E4 E4 C4 C4 C4 G4:2 F4 E4:2 D4 C4:6',
     chords: 'C C C C C C C C C C C C G G C C' },
+  yankee: { bpm: 150, key: 2, chordBeats: 2,
+    melody: 'C4 C4 D4 E4 C4 E4 D4 G3 C4 C4 D4 E4 C4:2 B3:2 C4 C4 D4 E4 F4 E4 D4 C4 B3 G3 A3 B3 C4:2 C4:2',
+    chords: 'C C C G C C C G C C F G G G C C' },
+  london: { bpm: 132, key: 0, chordBeats: 2,
+    melody: 'G4:1.5 A4:.5 G4 F4 E4 F4 G4:2 D4 E4 F4:2 E4 F4 G4:2 G4:1.5 A4:.5 G4 F4 E4 F4 G4:2 D4:2 G4:2 E4 C4:3',
+    chords: 'C C C C G G C C C C C C G G C C' },
+  frere: { bpm: 120, key: 4, chordBeats: 2,
+    melody: 'C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4:2 E4 F4 G4:2 G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 G4:.5 A4:.5 G4:.5 F4:.5 E4 C4 C4 G3 C4:2 C4 G3 C4:2',
+    chords: 'C C C C C G C G C C C C C G C G' },
 };
-const SHOW_TUNES = { menu: 'twinkle', bluey: 'macdonald', peppa: 'lamb', guppies: 'rowboat', all: 'twinkle' };
+const SHOW_TUNES = { menu: 'twinkle', bluey: 'macdonald', peppa: 'lamb', guppies: 'rowboat', paw: 'yankee', spidey: 'london', robocar: 'frere', blippi: 'macdonald', cocomelon: 'lamb', firebuds: 'yankee', gabby: 'twinkle', mickey: 'rowboat', puppy: 'frere', all: 'twinkle' };
 const STEPS = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const CHORDS = { C: [48, 52, 55], F: [53, 57, 60], G: [43, 59, 62] };
 
@@ -961,29 +1187,75 @@ function playAhead() {
 }
 
 /* ---------- voice: the music gets quieter while it talks ---------- */
-let talking = null;
+// VOICE holds recorded clips (mp3, base64) by name, such as "letter B" or "name Bingo".
+const decoded = {}; // clips ready to play
+function clip(key) {
+  decoded[key] ??= audio.decodeAudioData(Uint8Array.from(atob(VOICE[key]), (c) => c.charCodeAt(0)).buffer);
+  return decoded[key];
+}
+let talking = null; // what is being said now: a newer line replaces it
 let talkTimer = 0;
 function musicLevel(level) {
   if (audio && !saved.noMusic) musicBus.gain.setTargetAtTime(MUSIC_VOLUME * level, audio.currentTime, 0.08);
 }
-function say(text) {
-  if (saved.muted || !window.speechSynthesis) return;
-  speechSynthesis.cancel();
-  const line = new SpeechSynthesisUtterance(text);
-  line.lang = 'en';
-  line.rate = 0.85;
-  const done = () => {
-    if (talking !== line) return; // a newer line has taken over
-    talking = null;
-    clearTimeout(talkTimer);
-    musicLevel(1);
-  };
-  line.onend = line.onerror = done;
-  talking = line;
+function hush() {
+  talking?.sources.forEach((source) => source.stop());
+  window.speechSynthesis?.cancel();
+  doneTalking(talking);
+}
+function doneTalking(line) {
+  if (!line || talking !== line) return; // a newer line has taken over
+  talking = null;
   clearTimeout(talkTimer);
-  talkTimer = setTimeout(done, 5000); // in case the browser never reports the end
+  musicLevel(1);
+}
+// Each part is [clip name, the same thing as text]. The browser's own voice reads the whole line when any clip is missing.
+async function say(...parts) {
+  if (saved.muted) return;
+  hush();
+  const line = { sources: [] };
+  talking = line;
+  if (audio && parts.every(([key]) => Object.hasOwn(VOICE, key))) {
+    try {
+      const sounds = await Promise.all(parts.map(([key]) => clip(key)));
+      if (talking !== line) return;
+      musicLevel(0.3);
+      let at = audio.currentTime + 0.02;
+      for (const sound of sounds) {
+        const source = audio.createBufferSource();
+        source.buffer = sound;
+        source.connect(voiceBus);
+        source.start(at);
+        line.sources.push(source);
+        at += sound.duration + 0.12;
+      }
+      line.sources.at(-1).onended = () => doneTalking(line);
+      return;
+    } catch { /* a clip that will not play: use the browser's voice */ }
+    if (talking !== line) return;
+  }
+  readAloud(parts.map((part) => part[1]).join(' '), line);
+}
+function readAloud(text, line) {
+  if (!window.speechSynthesis) return doneTalking(line);
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = 'en';
+  speech.rate = 0.85;
+  speech.onend = speech.onerror = () => doneTalking(line);
+  line.speech = speech; // kept so the browser does not drop it early
+  clearTimeout(talkTimer);
+  talkTimer = setTimeout(() => doneTalking(line), 5000); // in case the browser never reports the end
   musicLevel(0.3);
-  speechSynthesis.speak(line);
+  speechSynthesis.speak(speech);
+}
+const sayLetter = (letter) => [`letter ${letter}`, `${letter}!`];
+const sayName = (name) => [`name ${name}`, `${name}!`];
+function wordLine(friend, style) {
+  if (style === 'sound') {
+    const sound = LETTER_SOUNDS[friend.letter];
+    return [[`sound ${friend.name}`, `${sound}, ${sound}, ${friend.name}!`]];
+  }
+  return style === 'letter' || friend.name === friend.letter ? [sayLetter(friend.letter)] : [sayLetter(friend.letter), sayName(friend.name)];
 }
 
 /* ---------- game ---------- */
@@ -1014,11 +1286,14 @@ function goHome() {
   $('win').hidden = true;
   $('menu').hidden = false;
   setTune('menu');
+  showPlayAgain();
 }
 function emptyTray() { $('tray').innerHTML = '<div class="slot"></div>'.repeat(FRIENDS_PER_ROUND); }
 function showScore() { $('score').textContent = saved.spelling ? `Words: ${spelled.length}` : `Score: ${caught.length}`; }
 function startRound(id) {
   world = id;
+  saved.lastShow = id;
+  save();
   $('app').dataset.world = id;
   setTune(id);
   clearField();
@@ -1039,7 +1314,7 @@ function startWord() {
   wordFriends = [];
   dropped = 0;
   $('tray').innerHTML = [...word.toUpperCase()].map((letter) => `<div class="box">${letter}</div>`).join('');
-  say(`Spell ${word}`);
+  say([`spell ${word.toLowerCase()}`, `Spell ${word}`]);
 }
 
 // Names to choose from, without the ones just seen when there are others.
@@ -1118,13 +1393,13 @@ function press(letter, at) {
   if (!next) return;
   next.el.firstChild.animate([{ rotate: '-8deg' }, { rotate: '8deg' }, { rotate: '0deg' }], { duration: 180, iterations: 3 });
   play('wrong');
-  say(`Find the letter ${next.letter}`);
+  say([`find ${next.letter}`, `Find the letter ${next.letter}`]);
 }
 function typeLetter(friend) {
   friend.got++;
   if (friend.got === friend.need) return catchFriend(friend);
   play('letter', friend.got);
-  say(friend.keys[friend.got - 1]);
+  say(sayLetter(friend.keys[friend.got - 1]));
   showLetters(friend);
 }
 
@@ -1137,10 +1412,11 @@ function catchFriend(friend) {
     wordFriends.push(friend);
     flyTo(friend, box, () => {});
     box.classList.add('full');
-    say(friend.name === friend.letter ? `${friend.letter}!` : `${friend.letter}! ${friend.name}!`);
+    const style = WORD_VOICES[saved.wordVoice][1];
+    say(...wordLine(friend, style));
     if (wordFriends.length === word.length) {
       resting = true;
-      finishTimer = setTimeout(showWord, 1700);
+      finishTimer = setTimeout(showWord, style === 'sound' ? 2800 : 1700);
     }
     return;
   }
@@ -1152,8 +1428,10 @@ function catchFriend(friend) {
   flyTo(friend, slot, () => { slot.innerHTML = friend.html; });
   showScore();
   const trayFull = place === FRIENDS_PER_ROUND - 1;
-  const start = friend.need === 1 ? `${friend.letter}! ` : '';
-  say(`${start}${friend.name}!${trayFull && saved.infinite ? ` You have ${caught.length} friends!` : ''}`);
+  const line = [sayName(friend.name)];
+  if (friend.need === 1) line.unshift(sayLetter(friend.letter));
+  if (trayFull && saved.infinite) line.push([caught.length > 100 ? 'have many' : `have ${caught.length}`, `You have ${caught.length} friends!`]);
+  say(...line);
   if (trayFull && saved.infinite) play('win');
   if (trayFull && !saved.infinite) endRound(1900);
 }
@@ -1171,7 +1449,7 @@ function showWord() {
     `<div><div class="picture">${f.html}</div><b>${escapeHtml(f.name[0])}</b>${escapeHtml(f.name.slice(1))}</div>`).join('')}</div>`;
   $('wordDone').hidden = false;
   play('win');
-  say(`${[...word.toUpperCase()].join(', ')}. ${word}!`);
+  say(...[...word.toUpperCase()].map((letter) => [`letter ${letter}`, `${letter},`]), [`word ${word.toLowerCase()}`, `${word}!`]);
   finishTimer = setTimeout(() => {
     if (!saved.infinite && spelled.length === WORDS_PER_ROUND) return endRound(0);
     $('wordDone').hidden = true;
@@ -1229,9 +1507,13 @@ function finish() {
     : caught.map((n) => `<div>${face(n)}<br>${escapeHtml(n)}</div>`).join('');
   $('win').hidden = false;
   play('win');
-  say(saved.spelling ? `You did it! You spelled ${WORDS_PER_ROUND} words!` : `You did it! You caught ${FRIENDS_PER_ROUND} friends!`);
+  say(saved.spelling
+    ? ['won words', `You did it! You spelled ${WORDS_PER_ROUND} words!`]
+    : ['won friends', `You did it! You caught ${FRIENDS_PER_ROUND} friends!`]);
 }
 
+let hintFor = null; // the letter being looked for, and how long it has been
+let hintWait = 0;
 let before = performance.now();
 function frame(now) {
   const dt = Math.min((now - before) / 1000, 0.1);
@@ -1260,7 +1542,12 @@ function frame(now) {
       f.el.style.transform = `translate(${x}px, ${8 * size + f.y * fall - 210 * size * (1 - f.arriving) ** 2}px) scale(${size})`;
       f.el.classList.toggle('next', f === next);
     }
-    for (const letter in keyButtons) keyButtons[letter].classList.toggle('hint', next?.letter === letter);
+    // The wait starts again whenever there is a new letter to find.
+    const target = next && `${next.name} ${next.got}`;
+    hintWait = target === hintFor ? hintWait + dt : 0;
+    hintFor = target;
+    const lit = next && hintWait >= KEY_HINTS[saved.keyHint][1] ? next.letter : '';
+    for (const letter in keyButtons) keyButtons[letter].classList.toggle('hint', letter === lit);
     if (saved.spelling) [...$('tray').children].forEach((box, i) => box.classList.toggle('now', i === wordFriends.length));
   }
   requestAnimationFrame(frame);

@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catch My Friends</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#5ab8ee">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My Friends">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  body { font-family: "Arial Rounded MT Bold", "Nunito", "Segoe UI", sans-serif; font-weight: 700; color: #17324d; -webkit-user-select: none; user-select: none; }
+  /* Phone browsers can uncover a strip below the page when their bars move, so it matches the bottom of each screen. */
+  html { background: #17324d; }
+  html:has(#menu:not([hidden])), html:has(#win:not([hidden])) { background: #8ed36a; }
+  html:has(.night #menu:not([hidden])), html:has(.night #win:not([hidden])) { background: #2a5d3b; }
+  html:has(.settings:not([hidden])) { background: #e4f6ff; }
+  button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; font: inherit; color: #17324d; cursor: pointer; border: 3px solid #17324d; border-radius: 16px; background: #fff; }
+  button:focus-visible { outline: 4px solid #ffd43b; outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  #app { position: relative; isolation: isolate; height: 100%; height: 100dvh; display: flex; flex-direction: column; background: linear-gradient(#7cc8f5, #d8f1ff); }
+  #app[data-world="peppa"] { background: linear-gradient(#8fd6ff, #e9f9ff); }
+  #app[data-world="guppies"] { background: linear-gradient(#2fa9d6, #8fe3e6); }
+
+  .night #app { background: linear-gradient(#0b1440, #3b3f86); }
+  .night #app[data-world="peppa"] { background: linear-gradient(#101a4d, #51489a); }
+  .night #app[data-world="guppies"] { background: linear-gradient(#04203f, #0f5a7c); }
+  .night #ground { filter: brightness(.55); }
+  .night #speeds { color: #fff; }
+
+  #sky { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  #sky > * { position: absolute; }
+  .twinkle { border-radius: 50%; background: #fff; opacity: 0; }
+  .night .twinkle { animation: twinkle 3s ease-in-out infinite alternate; }
+  @keyframes twinkle { from { opacity: .25; } to { opacity: 1; } }
+  .rainbow { left: 50%; top: 70px; width: min(84vw, 120vh); margin-left: calc(min(84vw, 120vh) / -2); -webkit-mask: linear-gradient(#000 70%, transparent); mask: linear-gradient(#000 70%, transparent); }
+  .moon { left: 0; top: 0; width: 130px; filter: drop-shadow(0 0 22px #ffeeb0); }
+  .shooting { width: 170px; height: 5px; border-radius: 5px; background: linear-gradient(90deg, transparent, #fff8d0); }
+  .shooting::after { content: ''; position: absolute; right: -5px; top: -5px; width: 15px; height: 15px; border-radius: 50%; background: #fff; box-shadow: 0 0 16px 6px #fff3a8; }
+
+  #top { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; padding: 8px 14px; }
+  #top button { padding: 6px 12px; font-size: 15px; }
+  #speeds { display: flex; gap: 6px; align-items: center; }
+  #speeds button[aria-pressed="true"] { background: #1c7c3c; color: #fff; }
+  #tray { display: flex; gap: 5px; }
+  .slot { width: 40px; height: 40px; border-radius: 50%; background: #ffffff80; border: 2px dashed #17324d80; overflow: hidden; }
+  .slot.full { background: #fff; border: 2px solid #17324d; }
+  .box { width: 46px; height: 46px; line-height: 40px; text-align: center; font-size: 30px; border-radius: 10px; border: 3px solid #17324d; background: #ffffff90; }
+  .box.now { background: #ffd43b; }
+  .box.full { background: #1c7c3c; color: #fff; }
+  .slot img { width: 100%; height: 100%; object-fit: contain; }
+
+  #field { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+  #ground { position: absolute; inset: auto 0 0 0; height: 64px; background: #6cc04a; border-top: 5px solid #3f8f2b; }
+  [data-world="peppa"] #ground { height: 90px; border-radius: 50% 50% 0 0 / 60% 60% 0 0; left: -10%; right: -10%; background: #7ed057; }
+  [data-world="guppies"] #ground { background: #f3dc9b; border-color: #cfae5e; }
+
+  .friend { position: absolute; left: 0; top: 0; width: 170px; text-align: center; will-change: transform; }
+  .bubble { position: relative; width: 150px; height: 150px; margin: 0 auto; border-radius: 50%; border: 4px solid #fff; background: radial-gradient(circle at 30% 25%, #ffffffd9 0 8%, #ffffff66 22%, #ffffff40 60%, #ffffff80); }
+  .bubble img { position: absolute; inset: 4px; width: 134px; height: 134px; object-fit: contain; }
+  .letter { position: absolute; right: -12px; top: -4px; width: 62px; height: 62px; line-height: 56px; border-radius: 50%; background: #fff; border: 4px solid #17324d; font-size: 40px; }
+  .next .letter { background: #ffd43b; }
+  .name { display: inline-block; margin-top: -8px; position: relative; padding: 2px 14px; border-radius: 14px; background: #fff; font-size: 21px; white-space: nowrap; }
+  .name b { color: #c2185b; font-size: 27px; }
+  .name b.typed { color: #1c7c3c; }
+  .name b.now { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 4px; }
+  .typing .bubble { border-color: #ffd43b; box-shadow: 0 0 0 5px #ffd43b; }
+  .flyer img { width: 120px; height: 120px; object-fit: contain; }
+  .flyer .plain { line-height: 120px; }
+  .plain { position: absolute; inset: 0; line-height: 142px; font-size: 92px; color: #c2185b; }
+
+  img.photo { border-radius: 50%; object-fit: cover !important; object-position: 50% 30%; }
+
+  #score { padding: 4px 16px; border-radius: 16px; background: #17324d; color: #ffd43b; font-size: 24px; white-space: nowrap; }
+  .mode { font-size: 20px; }
+  .mode button { padding: 8px 15px; }
+  .mode button[aria-pressed="true"] { background: #1c7c3c; color: #fff; }
+
+  #wordDone { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: #ffffffb8; }
+  #wordDone h2 { font-size: clamp(60px, 11vw, 120px); line-height: 1; color: #c2185b; }
+  #wordDone .made { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 14px; }
+  #wordDone .made > div { width: 112px; text-align: center; font-size: 17px; }
+  #wordDone .made b { color: #c2185b; font-size: 24px; }
+  #wordDone .picture { position: relative; height: 104px; }
+  #wordDone img { width: 100px; height: 100px; object-fit: contain; }
+  #wordDone .plain { line-height: 104px; font-size: 76px; }
+  #party .word { width: auto; padding: 14px 26px; font-size: 34px; background: #fff; border: 3px solid #17324d; border-radius: 20px; }
+  #wordList { width: min(620px, 100%); height: 260px; padding: 12px; font: inherit; font-size: 20px; line-height: 1.5; color: inherit; border: 3px solid #17324d; border-radius: 16px; -webkit-user-select: text; user-select: text; }
+
+  .star { position: absolute; width: 22px; height: 22px; pointer-events: none; }
+
+  #keys { padding: 8px 8px 12px; background: #17324d; display: grid; gap: 5px; justify-items: center; }
+  .row { display: flex; gap: 5px; }
+  .row button { width: min(52px, 8.6vw); height: 42px; font-size: 22px; border-radius: 10px; border-width: 2px; padding: 0; }
+  .row button.hint { background: #ffd43b; box-shadow: 0 0 0 4px #fff; }
+
+  .screen { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 26px; padding: 20px; text-align: center; background: linear-gradient(#7cc8f5, #e4f6ff 65%, #8ed36a 65%); overflow: auto; }
+  .screen h1 { font-size: clamp(38px, 6vw, 68px); color: #fff; -webkit-text-stroke: 10px #17324d; paint-order: stroke fill; }
+  .screen p { font-size: 23px; }
+  .cards { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; }
+  .cards button { width: 225px; padding: 16px 10px; font-size: 24px; border-radius: 26px; overflow-wrap: anywhere; }
+  .cards button:hover { transform: translateY(-4px); }
+  .faces { display: flex; justify-content: center; margin-bottom: 8px; }
+  .faces img { width: 68px; height: 72px; object-fit: contain; }
+  .night #menu, .night #win { color: #fff; background: linear-gradient(#0b1440, #4a4796 65%, #2a5d3b 65%); }
+  .night #party .word { color: #17324d; }
+  .night #wordDone { background: #ffffffe0; }
+  #party { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 800px; }
+  #party > div { width: 140px; animation: hop .7s ease-in-out infinite alternate; }
+  #party > div:nth-child(even) { animation-delay: -.35s; }
+  #party img { width: 100px; height: 100px; object-fit: contain; }
+
+  #openPacks, #skyButton, #menu .toggles button { padding: 10px 22px; font-size: 19px; }
+  .toggles { display: flex; gap: 6px; }
+  .settings { justify-content: flex-start; background: #e4f6ff; }
+  .settings h1 { font-size: 40px; }
+  .settings p { font-size: 17px; max-width: 760px; line-height: 1.45; }
+  .settings button { padding: 8px 14px; font-size: 16px; border-width: 2px; }
+  .settings .main { background: #1c7c3c; color: #fff; }
+  .settings input:not([type]) { font: inherit; color: inherit; padding: 6px 8px; border: 2px solid #17324d; border-radius: 10px; background: #fff; }
+  #packs.dropping { outline: 8px dashed #1c7c3c; outline-offset: -14px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; }
+  #packNote { min-height: 1.45em; color: #9c1c3c; }
+  #packList { width: min(1000px, 100%); display: grid; gap: 18px; }
+  .pack { background: #fff; border: 3px solid #17324d; border-radius: 22px; padding: 16px; }
+  .pack .bar { justify-content: flex-start; }
+  .pack .title { font-size: 22px; width: 260px; }
+  .pack label { display: flex; gap: 6px; align-items: center; font-size: 16px; }
+  .pack label input { width: 20px; height: 20px; }
+  .members { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; }
+  .member { width: 150px; display: grid; gap: 6px; justify-items: center; align-content: start; font-size: 13px; }
+  .member img { width: 100px; height: 100px; object-fit: contain; }
+  .member input { width: 100%; text-align: center; font-size: 16px; }
+  @keyframes hop { to { transform: translateY(-14px); } }
+  @media (prefers-reduced-motion: reduce) { #party > div, .night .twinkle { animation: none; } .night .twinkle { opacity: .8; } }
+  @media (pointer: coarse) and (min-height: 700px) and (min-width: 600px) { .row button { width: min(76px, 8.8vw); height: 58px; font-size: 28px; } }
+  .friend { transform-origin: 0 0; }
+  @media (max-width: 599px), (max-height: 480px) {
+    #top { gap: 5px 8px; padding: 5px 8px; }
+    #top button { padding: 4px 8px; font-size: 13px; white-space: nowrap; border-width: 2px; }
+    #speeds { font-size: 0; gap: 4px; }
+    #score { font-size: 17px; padding: 3px 12px; }
+    #tray { gap: 3px; }
+    .slot { width: 28px; height: 28px; }
+    .box { width: 32px; height: 34px; line-height: 29px; font-size: 22px; }
+    #keys { padding: 6px 6px 8px; gap: 4px; }
+    .row { gap: 3px; }
+    .row button { width: min(60px, calc((100vw - 40px) / 10)); }
+    .screen { gap: 14px; padding: 14px 10px; }
+    .screen h1 { font-size: 34px; -webkit-text-stroke-width: 7px; }
+    .bar { gap: 7px; }
+    .mode { font-size: 16px; }
+    .mode button { padding: 6px 10px; border-width: 2px; }
+    #openPacks, #skyButton, #menu .toggles button { padding: 7px 12px; font-size: 15px; border-width: 2px; }
+    .cards { gap: 10px; }
+    .cards button { width: min(168px, 45vw); padding: 9px 6px; font-size: 18px; border-radius: 18px; }
+    .faces { margin-bottom: 4px; }
+    .faces img { width: 48px; height: 52px; }
+    #party { gap: 6px; }
+    #party > div { width: 84px; font-size: 13px; }
+    #party img { width: 68px; height: 68px; }
+    #party .word { padding: 8px 16px; font-size: 24px; }
+    #wordDone { gap: 8px; }
+    #wordDone .made { gap: 4px 6px; }
+    #wordDone .made > div { width: 68px; font-size: 12px; }
+    #wordDone .made b { font-size: 17px; }
+    #wordDone .picture { height: 62px; }
+    #wordDone img { width: 60px; height: 60px; }
+    #wordDone .plain { line-height: 62px; font-size: 46px; }
+  }
+  @media (max-height: 480px) {
+    .row button { height: 32px; font-size: 18px; }
+    #wordDone h2 { font-size: 44px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="sky" aria-hidden="true"></div>
+  <div id="top">
+    <button id="home">Home</button>
+    <div id="score" role="status"></div>
+    <div id="tray" aria-label="Friends caught"></div>
+    <div id="speeds">Speed:</div>
+    <div class="toggles"></div>
+  </div>
+  <div id="field"><div id="ground"></div><div id="wordDone" hidden></div></div>
+  <div id="keys"></div>
+</div>
+
+<div id="menu" class="screen">
+  <h1>Catch My Friends!</h1>
+  <div class="bar mode">Game:
+    <button id="namesGame">Catch by name</button>
+    <button id="wordsGame">Spell words</button>
+  </div>
+  <div class="bar mode" id="amounts">Type:</div>
+  <div class="bar mode" id="wordsBar">Each friend gives one letter.
+    <button id="openWords">Change the words</button>
+  </div>
+  <div class="bar mode">How many?
+    <button id="tenMode"></button>
+    <button id="infiniteMode">Infinite</button>
+  </div>
+  <div class="cards" id="worlds"></div>
+  <div class="bar"><button id="openPacks">Picture packs</button><button id="skyButton"></button><div class="toggles"></div></div>
+</div>
+
+<div id="words" class="screen settings" hidden>
+  <h1>Words to spell</h1>
+  <p>Type one word on each line. Words can have up to 10 letters.</p>
+  <textarea id="wordList" spellcheck="false" autocapitalize="none" aria-label="Words to spell"></textarea>
+  <p id="wordNote" role="status"></p>
+  <div class="bar">
+    <button id="starterWords">Use the starter words</button>
+    <button id="wordsDone" class="main">Done</button>
+  </div>
+</div>
+
+<div id="packs" class="screen settings" hidden>
+  <h1>Picture packs</h1>
+  <p>Choose some pictures to make a pack. Each file name becomes the friend's name, and you can change it here.
+    Use the name of a friend already in the game, such as Bluey, to replace that picture.</p>
+  <div class="bar">
+    <button id="newPack" class="main">New pack from pictures</button>
+    <button id="openPackFile">Open a pack file</button>
+    <button id="packsDone">Done</button>
+  </div>
+  <p id="packNote" role="status"></p>
+  <div id="packList"></div>
+  <datalist id="knownNames"></datalist>
+</div>
+
+<div id="win" class="screen" hidden>
+  <h1>You did it!</h1>
+  <div id="party"></div>
+  <div class="cards">
+    <button id="again">Play again</button>
+    <button id="pick">Pick a show</button>
+  </div>
+</div>
+
+<script>
+// Built-in pictures, one line per friend. The game itself is in the next script.
+const PICTURES = {
+  "bluey": {
+    "Bluey": "images/bluey/bluey.webp",
+    "Bingo": "images/bluey/bingo.webp",
+    "Bandit": "images/bluey/bandit.webp",
+    "Chilli": "images/bluey/chilli.webp",
+    "Muffin": "images/bluey/muffin.webp",
+    "Socks": "images/bluey/socks.webp",
+    "Rusty": "images/bluey/rusty.webp",
+    "Lucky": "images/bluey/lucky.webp",
+    "Indy": "images/bluey/indy.webp",
+    "Snickers": "images/bluey/snickers.webp",
+    "Coco": "images/bluey/coco.webp",
+    "Honey": "images/bluey/honey.webp",
+    "Winton": "images/bluey/winton.webp",
+    "Jack": "images/bluey/jack.webp",
+    "Alfie": "images/bluey/alfie.webp",
+    "Aunt Trixie": "images/bluey/aunt-trixie.webp",
+    "Aunty Brandy": "images/bluey/aunty-brandy.webp",
+    "Bentley": "images/bluey/bentley.webp",
+    "Bob Bilby": "images/bluey/bob-bilby.webp",
+    "Buddy": "images/bluey/buddy.webp",
+    "Chattermax": "images/bluey/chattermax.webp",
+    "Chloe": "images/bluey/chloe.webp",
+    "Doreen": "images/bluey/doreen.webp",
+    "Dougie": "images/bluey/dougie.webp",
+    "Frisky": "images/bluey/frisky.webp",
+    "Grandpa Bob": "images/bluey/grandpa-bob.webp",
+    "Janelle": "images/bluey/janelle.webp",
+    "Jean-Luc": "images/bluey/jean-luc.webp",
+    "Judo": "images/bluey/judo.webp",
+    "Lila": "images/bluey/lila.webp",
+    "Lucky's Dad": "images/bluey/luckys-dad.webp",
+    "Mackenzie": "images/bluey/mackenzie.webp",
+    "Missy": "images/bluey/missy.webp",
+    "Mrs Retriever": "images/bluey/mrs-retriever.webp",
+    "Nana": "images/bluey/nana.webp",
+    "Pom Pom": "images/bluey/pom-pom.webp",
+    "The Terriers": "images/bluey/the-terriers.webp",
+    "Uncle Rad": "images/bluey/uncle-rad.webp",
+    "Uncle Stripe": "images/bluey/uncle-stripe.webp",
+    "Wendy": "images/bluey/wendy.webp",
+    "Winnie": "images/bluey/winnie.webp"
+  },
+  "peppa": {
+    "Peppa Pig": "images/peppa/peppa-pig.webp",
+    "George Pig": "images/peppa/george-pig.webp",
+    "Mummy Pig": "images/peppa/mummy-pig.webp",
+    "Daddy Pig": "images/peppa/daddy-pig.webp",
+    "Suzy Sheep": "images/peppa/suzy-sheep.webp",
+    "Rebecca Rabbit": "images/peppa/rebecca-rabbit.webp",
+    "Danny Dog": "images/peppa/danny-dog.webp",
+    "Candy Cat": "images/peppa/candy-cat.webp",
+    "Pedro Pony": "images/peppa/pedro-pony.webp",
+    "Zoe Zebra": "images/peppa/zoe-zebra.webp",
+    "Emily Elephant": "images/peppa/emily-elephant.webp",
+    "Freddy Fox": "images/peppa/freddy-fox.webp",
+    "Evie Pig": "images/peppa/evie-pig.webp",
+    "Gerald Giraffe": "images/peppa/gerald-giraffe.webp",
+    "Grandpa Pig": "images/peppa/grandpa-pig.webp",
+    "Granny Pig": "images/peppa/granny-pig.webp",
+    "Mandy Mouse": "images/peppa/mandy-mouse.webp",
+    "Molly Mole": "images/peppa/molly-mole.webp"
+  },
+  "guppies": {
+    "Molly": "images/guppies/molly.webp",
+    "Gil": "images/guppies/gil.webp",
+    "Goby": "images/guppies/goby.webp",
+    "Deema": "images/guppies/deema.webp",
+    "Oona": "images/guppies/oona.webp",
+    "Nonny": "images/guppies/nonny.webp",
+    "Zooli": "images/guppies/zooli.webp",
+    "Bubble Puppy": "images/guppies/bubble-puppy.webp"
+  }
+};
+</script>
+<script>
+/* ---------- settings ---------- */
+const FRIENDS_PER_ROUND = 10;
+const WORDS_PER_ROUND = 5;
+const LONGEST_WORD = 10;
+const STARTER_WORDS = ['boing', 'dog', 'cat', 'pig', 'mom', 'dad', 'sun', 'moon', 'frog', 'bed', 'hop', 'zoo', 'rain', 'fish', 'jump', 'bingo'];
+// How much of a name has to be typed: a number of letters, or a percentage of the name.
+const AMOUNTS = [
+  { label: '1 letter', count: 1 }, { label: '2', count: 2 }, { label: '3', count: 3 }, { label: '4', count: 4 },
+  { label: '25%', percent: 25 }, { label: '50%', percent: 50 }, { label: '75%', percent: 75 }, { label: 'Whole name', percent: 100 },
+];
+const MAX_ON_SCREEN = 3;
+const ARRIVE_SECONDS = 0.8; // a friend slides in from the top first, and cannot be caught until then
+const SPEEDS = [['Snail', 36], ['Turtle', 26], ['Slow', 18], ['Easy', 12], ['Normal', 8]]; // seconds to reach the ground
+const NIGHT_STARTS = 18; // 6 in the evening, by the clock on the tablet or computer
+const NIGHT_ENDS = 6;
+const MUSIC_VOLUME = 0.5; // 0 is silent, 1 is loud
+const PICTURE_SIZE = 400; // pack pictures are shrunk to fit this many pixels
+
+const WORLDS = {
+  bluey: { title: 'Bluey', friends: PICTURES.bluey },
+  peppa: { title: 'Peppa Pig', friends: PICTURES.peppa },
+  guppies: { title: 'Bubble Guppies', friends: PICTURES.guppies },
+};
+
+/* ---------- page pieces ---------- */
+const $ = (id) => document.getElementById(id);
+const field = $('field');
+const escapeHtml = (text) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const letterOf = (name) => name.normalize('NFD')[0].toUpperCase();
+const isLetter = (char) => /[A-Z]/.test(letterOf(char));
+
+// What the menu and the game use: the built-in pictures with the switched-on packs laid over them.
+let shows = {}; // id -> { title, friends: { name: html } }
+const face = (name, id = world) => shows[id].friends[name];
+const pictureHtml = (friend) => `<img src="${friend.src}" alt=""${friend.photo ? ' class="photo"' : ''}>`;
+
+function buildShows() {
+  shows = {};
+  const active = packs.filter((pack) => pack.on && pack.friends.length);
+  const replaced = {};
+  for (const pack of active) for (const friend of pack.friends) replaced[friend.name] = pictureHtml(friend);
+  for (const [id, show] of Object.entries(WORLDS)) {
+    shows[id] = { title: show.title, friends: {} };
+    for (const [name, src] of Object.entries(show.friends)) {
+      shows[id].friends[name] = replaced[name] || `<img src="${src}" alt="">`;
+    }
+    // A pack friend that names a show joins that show.
+    for (const pack of active) for (const friend of pack.friends) if (friend.show === id) shows[id].friends[friend.name] = replaced[friend.name];
+  }
+  const everyone = Object.assign({}, ...Object.values(shows).map((show) => show.friends), replaced);
+  for (const pack of active) {
+    const own = pack.friends.filter((friend) => !friend.show);
+    if (own.length) shows[`pack-${pack.id}`] = { title: pack.name, friends: Object.fromEntries(own.map((f) => [f.name, pictureHtml(f)])) };
+  }
+  shows.all = { title: 'Everyone', friends: everyone };
+}
+
+function drawMenu() {
+  buildShows();
+  $('worlds').innerHTML = '';
+  for (const [id, show] of Object.entries(shows)) {
+    const names = id === 'all' ? ['Bluey', 'Peppa Pig', 'Molly'] : Object.keys(show.friends).slice(0, 3);
+    const button = document.createElement('button');
+    button.innerHTML = `<div class="faces">${names.map((name) => face(name, id)).join('')}</div>${escapeHtml(show.title)}`;
+    button.onclick = () => startRound(id);
+    $('worlds').append(button);
+  }
+}
+
+/* ---------- picture packs: kept in this browser, and can be saved to a file ---------- */
+let packs = []; // { id, name, on, friends: [{ name, src, photo, show }] }, where show is optional
+const builtIn = Object.values(WORLDS).flatMap((show) => Object.keys(show.friends));
+$('knownNames').innerHTML = builtIn.map((name) => `<option value="${name}">`).join('');
+
+let dbOpening;
+function packStore(mode, action) {
+  dbOpening ??= new Promise((resolve, reject) => {
+    const request = indexedDB.open('catchMyFriends', 1);
+    request.onupgradeneeded = () => request.result.createObjectStore('packs', { keyPath: 'id' });
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+  return dbOpening.then((db) => new Promise((resolve, reject) => {
+    const work = db.transaction('packs', mode);
+    const request = action(work.objectStore('packs'));
+    work.oncomplete = () => resolve(request.result);
+    work.onerror = work.onabort = () => reject(work.error);
+  }));
+}
+const note = (text) => { $('packNote').textContent = text; };
+async function keep(pack) {
+  try {
+    await packStore('readwrite', (store) => store.put(pack));
+    navigator.storage?.persist?.(); // ask the browser not to clear packs when space runs low
+  } catch (error) {
+    note(`This pack works now but could not be stored in the browser (${error.message}). Use Save to file to keep it.`);
+  }
+}
+
+// Returns a tidy name, or '' when it has no letter from A to Z to start with.
+function tidyName(text) {
+  const name = text.replace(/\s+/g, ' ').trim().slice(0, 20).trim();
+  if (!name || !/[A-Z]/.test(letterOf(name))) return '';
+  return builtIn.find((known) => known.toLowerCase() === name.toLowerCase()) || name[0].toUpperCase() + name.slice(1);
+}
+function nameFromFile(fileName) {
+  const words = fileName.replace(/\.[^.]*$/, '').replace(/[-_\s]+/g, ' ').replace(/^[^\p{L}]+/u, '');
+  return tidyName(words.replace(/(^| )\p{L}/gu, (c) => c.toUpperCase())) || 'Friend';
+}
+const hasName = (pack, name) => pack.friends.some((f) => f.name.toLowerCase() === name.toLowerCase());
+function freeName(pack, name) {
+  let free = name;
+  for (let n = 2; hasName(pack, free); n++) free = `${name} ${n}`;
+  return free;
+}
+
+async function readPicture(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const width = img.naturalWidth || PICTURE_SIZE;
+    const height = img.naturalHeight || PICTURE_SIZE;
+    const scale = Math.min(1, PICTURE_SIZE / Math.max(width, height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(width * scale));
+    canvas.height = Math.max(1, Math.round(height * scale));
+    const pen = canvas.getContext('2d');
+    pen.drawImage(img, 0, 0, canvas.width, canvas.height);
+    // Solid corners mean an ordinary photo, which is shown as a circle. Cut-outs keep their shape.
+    const photo = [[0, 0], [canvas.width - 1, 0], [0, canvas.height - 1], [canvas.width - 1, canvas.height - 1]]
+      .every(([x, y]) => pen.getImageData(x, y, 1, 1).data[3] > 250);
+    return { src: photo ? canvas.toDataURL('image/jpeg', 0.88) : canvas.toDataURL('image/png'), photo };
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function addPictures(files, pack) {
+  const isNew = !pack;
+  pack ??= { id: crypto.randomUUID(), name: 'My pack', on: true, friends: [] };
+  const failed = [];
+  for (const file of files) {
+    try {
+      const picture = await readPicture(file);
+      pack.friends.push({ name: freeName(pack, nameFromFile(file.name)), ...picture });
+    } catch {
+      failed.push(file.name);
+    }
+  }
+  note(failed.length ? `Could not read: ${failed.join(', ')}. Use PNG, JPG, WEBP, GIF or SVG pictures.` : '');
+  if (failed.length === files.length) return;
+  if (isNew) packs.push(pack);
+  await keep(pack);
+  drawPacks();
+  if (isNew) $('packList').lastElementChild.querySelector('.title').select();
+}
+
+async function openPackFile(file) {
+  try {
+    const data = JSON.parse(await file.text());
+    const pack = { id: crypto.randomUUID(), name: String(data.name || 'My pack').slice(0, 24), on: true, friends: [] };
+    for (const friend of data.friends) {
+      const name = tidyName(String(friend.name));
+      if (!name || !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(friend.src)) continue;
+      pack.friends.push({ name: freeName(pack, name), src: friend.src, photo: Boolean(friend.photo), show: Object.hasOwn(WORLDS, friend.show) ? friend.show : undefined });
+    }
+    if (!pack.friends.length) throw new Error('no pictures');
+    packs.push(pack);
+    note('');
+    await keep(pack);
+    drawPacks();
+  } catch {
+    note(`${file.name} is not a picture pack.`);
+  }
+}
+
+function savePackFile(pack) {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([JSON.stringify({ name: pack.name, friends: pack.friends })], { type: 'application/json' }));
+  link.download = `${pack.name.replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase()}.friendpack.json`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+}
+
+function chooseFiles(accept, multiple, then) {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = accept;
+  input.multiple = multiple;
+  input.onchange = () => then([...input.files]);
+  input.click();
+}
+function takeFiles(files, pack) {
+  const packFiles = files.filter((file) => /\.json$/i.test(file.name));
+  const pictures = files.filter((file) => !packFiles.includes(file));
+  packFiles.forEach(openPackFile);
+  if (pictures.length) addPictures(pictures, pack);
+}
+
+function drawPacks() {
+  $('packList').innerHTML = '';
+  for (const pack of packs) {
+    const box = document.createElement('div');
+    box.className = 'pack';
+    box.innerHTML = `<div class="bar">
+        <input class="title" maxlength="24" aria-label="Pack name" value="${escapeHtml(pack.name)}">
+        <label><input type="checkbox" ${pack.on ? 'checked' : ''}> Use this pack</label>
+        <button class="add">Add pictures</button><button class="file">Save to file</button><button class="delete">Delete pack</button>
+      </div><div class="members"></div>`;
+    const part = (selector) => box.querySelector(selector);
+    part('.title').onchange = (e) => {
+      pack.name = e.target.value.trim() || pack.name;
+      e.target.value = pack.name;
+      keep(pack);
+    };
+    part('[type=checkbox]').onchange = (e) => { pack.on = e.target.checked; keep(pack); };
+    part('.add').onclick = () => chooseFiles('image/*', true, (files) => addPictures(files, pack));
+    part('.file').onclick = () => savePackFile(pack);
+    part('.delete').onclick = async () => {
+      if (!confirm(`Delete the pack "${pack.name}" and its ${pack.friends.length} pictures?`)) return;
+      packs = packs.filter((other) => other !== pack);
+      drawPacks();
+      try { await packStore('readwrite', (store) => store.delete(pack.id)); } catch (error) { note(`Could not delete it from the browser (${error.message}).`); }
+    };
+    box.ondrop = (e) => { e.preventDefault(); e.stopPropagation(); $('packs').classList.remove('dropping'); takeFiles([...e.dataTransfer.files], pack); };
+
+    for (const friend of pack.friends) {
+      const member = document.createElement('div');
+      member.className = 'member';
+      member.innerHTML = `${pictureHtml(friend)}<input maxlength="20" list="knownNames" aria-label="Friend's name" value="${escapeHtml(friend.name)}">
+        <span></span><button>Remove</button>`;
+      const label = () => { member.querySelector('span').textContent = builtIn.includes(friend.name) ? 'Replaces the picture' : 'New friend'; };
+      label();
+      member.querySelector('input').onchange = (e) => {
+        const name = tidyName(e.target.value);
+        const taken = name && name.toLowerCase() !== friend.name.toLowerCase() && hasName(pack, name);
+        if (!name) note('A name has to start with a letter from A to Z.');
+        else if (taken) note(`This pack already has a friend called ${name}.`);
+        else { friend.name = name; note(''); keep(pack); }
+        e.target.value = friend.name;
+        label();
+      };
+      member.querySelector('button').onclick = () => {
+        pack.friends.splice(pack.friends.indexOf(friend), 1);
+        keep(pack);
+        member.remove();
+      };
+      part('.members').append(member);
+    }
+    $('packList').append(box);
+  }
+}
+
+$('openPacks').onclick = () => { note(''); drawPacks(); $('menu').hidden = true; $('packs').hidden = false; };
+$('packsDone').onclick = () => { drawMenu(); $('packs').hidden = true; $('menu').hidden = false; };
+$('newPack').onclick = () => chooseFiles('image/*', true, (files) => addPictures(files));
+$('openPackFile').onclick = () => chooseFiles('.json,application/json', false, takeFiles);
+// Dropping a file anywhere else must not make the browser leave the game.
+document.addEventListener('dragover', (e) => { e.preventDefault(); $('packs').classList.add('dropping'); });
+document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) $('packs').classList.remove('dropping'); });
+document.addEventListener('drop', (e) => {
+  e.preventDefault();
+  $('packs').classList.remove('dropping');
+  if (!$('packs').hidden) takeFiles([...e.dataTransfer.files]);
+});
+
+const keyButtons = {};
+let pushed = []; // letters pushed down and not yet let go, oldest first: { letter, at }
+for (const letters of ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM']) {
+  const row = document.createElement('div');
+  row.className = 'row';
+  for (const letter of letters) {
+    const button = document.createElement('button');
+    button.textContent = letter;
+    button.tabIndex = -1;
+    let downAt = 0;
+    button.onpointerdown = () => { downAt = performance.now(); };
+    button.onclick = () => { press(letter, downAt); button.blur(); };
+    keyButtons[letter] = button;
+    row.append(button);
+  }
+  $('keys').append(row);
+}
+
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem('catchMyFriends')) || {}; } catch {}
+const save = () => { try { localStorage.setItem('catchMyFriends', JSON.stringify(saved)); } catch {} };
+if (!SPEEDS[saved.speed]) saved.speed = 2;
+
+const speedButtons = SPEEDS.map(([name], i) => {
+  const button = document.createElement('button');
+  button.textContent = `${i + 1} ${name}`;
+  button.onclick = () => { setSpeed(i); button.blur(); };
+  $('speeds').append(button);
+  return button;
+});
+function setSpeed(i) {
+  saved.speed = i;
+  save();
+  speedButtons.forEach((button, n) => button.setAttribute('aria-pressed', n === i));
+}
+const choose = (button, on) => button.setAttribute('aria-pressed', on);
+function setInfinite(on) {
+  saved.infinite = on;
+  save();
+  choose($('tenMode'), !on);
+  choose($('infiniteMode'), on);
+}
+$('tenMode').onclick = () => setInfinite(false);
+$('infiniteMode').onclick = () => setInfinite(true);
+
+function setSpelling(on) {
+  saved.spelling = on;
+  save();
+  choose($('namesGame'), !on);
+  choose($('wordsGame'), on);
+  $('amounts').hidden = on;
+  $('wordsBar').hidden = !on;
+  $('tenMode').textContent = on ? `${WORDS_PER_ROUND} words` : `${FRIENDS_PER_ROUND} friends`;
+}
+$('namesGame').onclick = () => setSpelling(false);
+$('wordsGame').onclick = () => setSpelling(true);
+
+const amountButtons = AMOUNTS.map(({ label }, i) => {
+  const button = document.createElement('button');
+  button.textContent = label;
+  button.onclick = () => setAmount(i);
+  $('amounts').append(button);
+  return button;
+});
+function setAmount(i) {
+  saved.amount = i;
+  save();
+  amountButtons.forEach((button, n) => choose(button, n === i));
+}
+function lettersToType(total) {
+  const { count, percent } = AMOUNTS[saved.amount];
+  return Math.min(total, count || Math.ceil(total * percent / 100));
+}
+
+/* ---------- the list of words to spell ---------- */
+const wordsToSpell = () => (saved.words?.length ? saved.words : STARTER_WORDS);
+function readWords(text) {
+  const plain = text.normalize('NFD').replace(/[\u0300-\u036f'’]/g, '').toLowerCase();
+  return [...new Set(plain.split(/[^a-z]+/).filter(Boolean))];
+}
+function checkWords() {
+  const words = readWords($('wordList').value);
+  const long = words.filter((word) => word.length > LONGEST_WORD);
+  const starts = new Set(Object.keys(shows.all.friends).map(letterOf));
+  const alone = [...new Set(words.join('').toUpperCase())].filter((letter) => !starts.has(letter)).sort();
+  $('wordNote').textContent = [
+    long.length && `Too long, so left out: ${long.join(', ')}.`,
+    alone.length && `No friend starts with ${alone.join(', ')} yet, so the letter comes down by itself.`,
+    !words.length && 'With no words here, the starter words are used.',
+  ].filter(Boolean).join(' ');
+  return words.filter((word) => word.length <= LONGEST_WORD);
+}
+$('wordList').oninput = checkWords;
+$('openWords').onclick = () => {
+  $('wordList').value = wordsToSpell().join('\n');
+  checkWords();
+  $('menu').hidden = true;
+  $('words').hidden = false;
+};
+$('starterWords').onclick = () => { $('wordList').value = STARTER_WORDS.join('\n'); checkWords(); };
+$('wordsDone').onclick = () => {
+  saved.words = checkWords();
+  save();
+  deck = [];
+  $('words').hidden = true;
+  $('menu').hidden = false;
+};
+
+// The music and sound buttons appear on the first screen and during the game.
+const toggles = [];
+for (const holder of document.querySelectorAll('.toggles')) {
+  for (const [label, key] of [['Music', 'noMusic'], ['Sound', 'muted']]) {
+    const button = document.createElement('button');
+    button.onclick = () => {
+      saved[key] = !saved[key];
+      save();
+      showToggles();
+      if (key === 'noMusic') restartTune();
+      else if (saved.muted) window.speechSynthesis?.cancel();
+      button.blur();
+    };
+    toggles.push({ button, label, key });
+    holder.append(button);
+  }
+}
+function showToggles() {
+  for (const { button, label, key } of toggles) button.textContent = `${label}: ${saved[key] ? 'off' : 'on'}`;
+}
+
+/* ---------- the sky: rainbows by day; stars, shooting stars and the moon by night ---------- */
+const between = (low, high) => low + Math.random() * (high - low);
+const isNightHour = (hour) => hour >= NIGHT_STARTS || hour < NIGHT_ENDS;
+let night = false;
+function setSky() {
+  night = saved.sky ? saved.sky === 'night' : isNightHour(new Date().getHours());
+  document.body.classList.toggle('night', night);
+  $('skyButton').textContent = `Sky: ${saved.sky || 'by the clock'}`;
+}
+$('skyButton').onclick = () => {
+  saved.sky = { undefined: 'day', day: 'night' }[saved.sky]; // by the clock, day, night, and round again
+  save();
+  setSky();
+  $('skyButton').blur();
+};
+$('sky').innerHTML = Array.from({ length: 45 }, () => {
+  const size = between(2, 5);
+  return `<i class="twinkle" style="left:${between(0, 100)}%;top:${between(0, 65)}%;width:${size}px;height:${size}px;animation-delay:-${between(0, 6)}s"></i>`;
+}).join('');
+
+function addToSky(className, html, frames, options) {
+  const el = document.createElement('div');
+  el.className = className;
+  el.innerHTML = html;
+  $('sky').append(el);
+  el.animate(frames, options).onfinish = () => el.remove();
+  return el;
+}
+const RAINBOW = ['#ff5a5f', '#ff9f43', '#ffe14d', '#5fd16a', '#4db5ff', '#9b6bff'].map((color, i) =>
+  `<path d="M${14 + i * 9} 200A${186 - i * 9} ${186 - i * 9} 0 0 1 ${386 - i * 9} 200" fill="none" stroke="${color}" stroke-width="9.5"/>`).join('');
+const MOON = `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#ffeeb0"/><g fill="#f3d98a"><circle cx="26" cy="30" r="8"/><circle cx="76" cy="26" r="5"/><circle cx="80" cy="64" r="7"/></g>
+  <g fill="none" stroke="#8a6a2a" stroke-width="3.5" stroke-linecap="round"><path d="M28 48Q35 55 42 48M58 48Q65 55 72 48M38 66Q50 77 62 66"/></g><g fill="#ffb38a" opacity=".7"><circle cx="24" cy="60" r="6"/><circle cx="76" cy="60" r="6"/></g></svg>`;
+const SKY_SHOWS = {
+  rainbow: () => addToSky('rainbow', `<svg viewBox="0 0 400 200">${RAINBOW}</svg>`, [
+    { opacity: 0, clipPath: 'inset(0 100% 0 0)' },
+    { opacity: 0.85, clipPath: 'inset(0 0 0 0)', offset: 0.18 },
+    { opacity: 0.85, clipPath: 'inset(0 0 0 0)', offset: 0.8 },
+    { opacity: 0, clipPath: 'inset(0 0 0 0)' },
+  ], { duration: 14000, easing: 'ease-in-out' }),
+  moon: () => {
+    const [left, right] = [between(0.04, 0.3), between(0.6, 0.86)].map((part) => part * innerWidth);
+    const low = innerHeight; // starts and ends behind the ground
+    return addToSky('moon', MOON, [
+      { transform: `translate(${left}px, ${low}px) rotate(-12deg)`, easing: 'ease-out' },
+      { transform: `translate(${(left * 2 + right) / 3}px, 85px) rotate(-4deg)`, offset: 0.3 },
+      { transform: `translate(${(left + right * 2) / 3}px, 85px) rotate(4deg)`, offset: 0.7, easing: 'ease-in' },
+      { transform: `translate(${right}px, ${low}px) rotate(12deg)` },
+    ], { duration: 32000 });
+  },
+  shooting: () => {
+    const way = Math.random() < 0.5 ? 1 : -1;
+    const x = innerWidth * (way === 1 ? between(0, 0.5) : between(0.5, 0.9));
+    const y = innerHeight * between(0.06, 0.3);
+    const angle = way === 1 ? 22 : 158;
+    const path = (far) => `translate(${x + way * far}px, ${y + far * 0.4}px) rotate(${angle}deg)`;
+    return addToSky('shooting', '', [
+      { transform: path(0), opacity: 0 }, { transform: path(120), opacity: 1, offset: 0.2 },
+      { transform: path(480), opacity: 1, offset: 0.8 }, { transform: path(600), opacity: 0 },
+    ], { duration: 1500, easing: 'ease-in' });
+  },
+};
+// Seconds to wait before each one, picked at random between the two numbers.
+const SKY_WAITS = { rainbow: [20, 45], moon: [15, 40], shooting: [4, 11] };
+const skyDue = { rainbow: between(5, 14), moon: between(3, 10), shooting: between(2, 5) };
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+function moveSky(dt) {
+  if (calm.matches) return;
+  for (const name of night ? ['moon', 'shooting'] : ['rainbow']) {
+    skyDue[name] -= dt;
+    if (skyDue[name] > 0) continue;
+    const el = SKY_SHOWS[name]();
+    const lasts = el.getAnimations()[0].effect.getTiming().duration / 1000;
+    skyDue[name] = lasts + between(...SKY_WAITS[name]);
+  }
+}
+setInterval(setSky, 60000); // day turns to night while playing
+
+/* ---------- sound effects ---------- */
+let audio, musicBus, soundBus;
+// Browsers only allow sound after the first click or key press.
+function wakeAudio() {
+  if (!audio) {
+    audio = new AudioContext();
+    const limiter = audio.createDynamicsCompressor();
+    limiter.connect(audio.destination);
+    [musicBus, soundBus] = [MUSIC_VOLUME, 1].map((volume) => {
+      const bus = audio.createGain();
+      bus.gain.value = volume;
+      bus.connect(limiter);
+      return bus;
+    });
+    restartTune();
+    setInterval(playAhead, 100);
+  }
+  if (audio.state === 'suspended' && !document.hidden) audio.resume();
+}
+document.addEventListener('pointerdown', wakeAudio, true);
+document.addEventListener('keydown', wakeAudio, true);
+document.addEventListener('visibilitychange', () => {
+  if (!audio) return;
+  if (document.hidden) audio.suspend(); else audio.resume();
+});
+
+// One note. "to" slides the pitch, "wait" delays it, both in seconds and hertz.
+function tone(hz, { to, wait = 0, at = audio.currentTime + wait, length = 0.2, volume = 0.15, type = 'sine', bus = soundBus } = {}) {
+  const osc = audio.createOscillator();
+  const gain = audio.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(hz, at);
+  if (to) osc.frequency.exponentialRampToValueAtTime(to, at + length);
+  gain.gain.setValueAtTime(0.0001, at);
+  gain.gain.exponentialRampToValueAtTime(volume, at + 0.012);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
+  osc.connect(gain).connect(bus);
+  osc.start(at);
+  osc.stop(at + length + 0.02);
+}
+function clap(wait) {
+  const noise = audio.createBufferSource();
+  noise.buffer = audio.createBuffer(1, audio.sampleRate * 0.07, audio.sampleRate);
+  const data = noise.buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length) ** 3;
+  const filter = audio.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.value = 1300 + Math.random() * 700;
+  const gain = audio.createGain();
+  gain.gain.value = 0.22;
+  noise.connect(filter).connect(gain).connect(soundBus);
+  noise.start(audio.currentTime + wait);
+}
+
+const pitch = (midi) => 440 * 2 ** ((midi - 69) / 12);
+const CATCH_SCALE = [60, 62, 64, 65, 67, 69, 71, 72, 74, 76]; // climbs with every catch
+const SOUNDS = {
+  click: () => tone(620, { to: 880, length: 0.08, volume: 0.1 }),
+  appear: () => tone(260, { to: 620, length: 0.22, volume: 0.07 }),
+  land: () => { tone(330, { to: 150, length: 0.16, volume: 0.12 }); tone(200, { to: 290, wait: 0.15, length: 0.16, volume: 0.07 }); },
+  wrong: () => { tone(300, { length: 0.14, volume: 0.1 }); tone(240, { wait: 0.13, length: 0.2, volume: 0.1 }); },
+  catch: () => {
+    const root = CATCH_SCALE[(caught.length - 1) % CATCH_SCALE.length];
+    tone(1100, { to: 240, length: 0.09, volume: 0.2 }); // the bubble pops
+    [0, 4, 7, 12].forEach((step, i) => tone(pitch(root + step), { wait: 0.07 + i * 0.07, length: 0.3, volume: 0.12, type: 'triangle' }));
+  },
+  letter: (typed) => tone(pitch(67 + typed * 2), { length: 0.22, volume: 0.13, type: 'triangle' }),
+  tray: () => { tone(1568, { length: 0.35, volume: 0.07 }); tone(2093, { wait: 0.06, length: 0.4, volume: 0.05 }); },
+  win: () => {
+    [[60, 0], [64, 0.14], [67, 0.28], [72, 0.42], [67, 0.6], [72, 0.74]].forEach(([midi, wait]) => {
+      tone(pitch(midi), { wait, length: 0.35, volume: 0.14, type: 'triangle' });
+      tone(pitch(midi + 4), { wait, length: 0.35, volume: 0.07, type: 'triangle' });
+    });
+    for (let i = 0; i < 26; i++) clap(0.9 + i * 0.07 + Math.random() * 0.05);
+  },
+};
+function play(name, detail) {
+  if (audio && !saved.muted) SOUNDS[name](detail);
+}
+document.addEventListener('click', (e) => {
+  if (e.target.closest('button') && !e.target.closest('#keys')) play('click');
+});
+
+/* ---------- music: traditional tunes, played live ---------- */
+// Melody is "note:beats" (1 beat when left out). One chord covers "chordBeats" beats.
+const TUNES = {
+  twinkle: { bpm: 104, key: 0, chordBeats: 2,
+    melody: 'C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2 G4 G4 F4 F4 E4 E4 D4:2 G4 G4 F4 F4 E4 E4 D4:2 C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2',
+    chords: 'C C F C F C G C C F C G C F C G C C F C F C G C' },
+  macdonald: { bpm: 132, key: 5, chordBeats: 2,
+    melody: 'C4 C4 C4 G3 A3 A3 G3:2 E4 E4 D4 D4 C4:3 G3 C4 C4 C4 G3 A3 A3 G3:2 E4 E4 D4 D4 C4:3 G3:.5 G3:.5 ' +
+      'C4 C4 C4 G3:.5 G3:.5 C4 C4 C4:2 C4:.5 C4:.5 C4 C4:.5 C4:.5 C4 C4:.5 C4:.5 C4:.5 C4:.5 C4 C4 C4 C4 C4 G3 A3 A3 G3:2 E4 E4 D4 D4 C4:4',
+    chords: 'C C F C C G C C C C F C C G C C C C C C C C C C C C F C C G C C' },
+  lamb: { bpm: 116, key: 2, chordBeats: 2,
+    melody: 'E4 D4 C4 D4 E4 E4 E4:2 D4 D4 D4:2 E4 G4 G4:2 E4 D4 C4 D4 E4 E4 E4 E4 D4 D4 E4 D4 C4:4',
+    chords: 'C C C C G G C C C C C C G G C C' },
+  rowboat: { bpm: 220, key: 0, chordBeats: 3,
+    melody: 'C4:3 C4:3 C4:2 D4 E4:3 E4:2 D4 E4:2 F4 G4:6 C5 C5 C5 G4 G4 G4 E4 E4 E4 C4 C4 C4 G4:2 F4 E4:2 D4 C4:6',
+    chords: 'C C C C C C C C C C C C G G C C' },
+};
+const SHOW_TUNES = { menu: 'twinkle', bluey: 'macdonald', peppa: 'lamb', guppies: 'rowboat', all: 'twinkle' };
+const STEPS = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const CHORDS = { C: [48, 52, 55], F: [53, 57, 60], G: [43, 59, 62] };
+
+// Turns a tune into a timed list: the melody twice (second time an octave up and softer), with bass and chords.
+function arrange({ melody, chords, key, chordBeats }) {
+  const list = [];
+  const chordList = chords.split(' ');
+  const length = chordList.length * chordBeats;
+  for (const round of [0, 1]) {
+    let beat = round * length;
+    for (const part of melody.split(' ')) {
+      const [note, beats = '1'] = part.split(':');
+      const midi = 12 * (Number(note[1]) + 1) + STEPS[note[0]] + key + round * 12;
+      list.push({ beat, midi, beats: Number(beats) * 0.95 + 0.25, volume: round ? 0.1 : 0.17, type: 'triangle' });
+      beat += Number(beats);
+    }
+    chordList.forEach((name, i) => {
+      const [bass, ...rest] = CHORDS[name];
+      const start = round * length + i * chordBeats;
+      list.push({ beat: start, midi: bass + key, beats: chordBeats * 0.8, volume: 0.16, type: 'sine' });
+      for (const midi of rest) list.push({ beat: start + chordBeats - 1, midi: midi + key, beats: 0.6, volume: 0.05, type: 'triangle' });
+    });
+  }
+  return { notes: list.sort((x, y) => x.beat - y.beat), length: length * 2 };
+}
+for (const tune of Object.values(TUNES)) Object.assign(tune, arrange(tune));
+
+let tune = null;
+let tuneStart = 0;
+let tuneNext = 0;
+function restartTune() {
+  if (!audio) return;
+  tuneStart = audio.currentTime + 0.1;
+  tuneNext = 0;
+  // Silence notes already lined up when the music is turned off.
+  musicBus.gain.cancelScheduledValues(audio.currentTime);
+  musicBus.gain.setTargetAtTime(saved.noMusic ? 0 : MUSIC_VOLUME, audio.currentTime, 0.05);
+}
+function setTune(show) {
+  const wanted = TUNES[SHOW_TUNES[show] || SHOW_TUNES.all];
+  if (wanted === tune) return;
+  tune = wanted;
+  restartTune();
+}
+// Runs ten times a second and lines up the notes due in the next moment.
+function playAhead() {
+  if (saved.noMusic || !tune || audio.state !== 'running') return;
+  const beatLength = 60 / tune.bpm;
+  for (;;) {
+    const note = tune.notes[tuneNext];
+    const at = tuneStart + note.beat * beatLength;
+    if (at > audio.currentTime + 0.4) return;
+    if (at >= audio.currentTime) tone(pitch(note.midi), { at, length: note.beats * beatLength, volume: note.volume, type: note.type, bus: musicBus });
+    if (++tuneNext === tune.notes.length) {
+      tuneNext = 0;
+      tuneStart += tune.length * beatLength;
+    }
+  }
+}
+
+/* ---------- voice: the music gets quieter while it talks ---------- */
+let talking = null;
+let talkTimer = 0;
+function musicLevel(level) {
+  if (audio && !saved.noMusic) musicBus.gain.setTargetAtTime(MUSIC_VOLUME * level, audio.currentTime, 0.08);
+}
+function say(text) {
+  if (saved.muted || !window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const line = new SpeechSynthesisUtterance(text);
+  line.lang = 'en';
+  line.rate = 0.85;
+  const done = () => {
+    if (talking !== line) return; // a newer line has taken over
+    talking = null;
+    clearTimeout(talkTimer);
+    musicLevel(1);
+  };
+  line.onend = line.onerror = done;
+  talking = line;
+  clearTimeout(talkTimer);
+  talkTimer = setTimeout(done, 5000); // in case the browser never reports the end
+  musicLevel(0.3);
+  speechSynthesis.speak(line);
+}
+
+/* ---------- game ---------- */
+let world = 'all';
+let playing = false;
+let friends = []; // on screen now
+let caught = []; // names caught this round
+let sinceSpawn = 0;
+let finishTimer = 0;
+// Spelling words:
+let deck = []; // words still to come, shuffled
+let word = '';
+let wordFriends = []; // friends caught for this word, in order
+let dropped = 0; // letters of this word sent down so far
+let spelled = []; // words finished this round
+let resting = false; // showing a finished word
+
+function clearField() {
+  clearTimeout(finishTimer);
+  friends.forEach((f) => f.el.remove());
+  friends = [];
+  resting = false;
+  $('wordDone').hidden = true;
+}
+function goHome() {
+  playing = false;
+  clearField();
+  $('win').hidden = true;
+  $('menu').hidden = false;
+  setTune('menu');
+}
+function emptyTray() { $('tray').innerHTML = '<div class="slot"></div>'.repeat(FRIENDS_PER_ROUND); }
+function showScore() { $('score').textContent = saved.spelling ? `Words: ${spelled.length}` : `Score: ${caught.length}`; }
+function startRound(id) {
+  world = id;
+  $('app').dataset.world = id;
+  setTune(id);
+  clearField();
+  caught = [];
+  spelled = [];
+  if (saved.spelling) startWord(); else emptyTray();
+  showScore();
+  $('menu').hidden = $('win').hidden = true;
+  document.activeElement?.blur();
+  playing = true;
+}
+
+const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
+
+function startWord() {
+  if (!deck.length) deck = wordsToSpell().map((text) => [Math.random(), text]).sort((a, b) => a[0] - b[0]).map((pair) => pair[1]);
+  word = deck.pop();
+  wordFriends = [];
+  dropped = 0;
+  $('tray').innerHTML = [...word.toUpperCase()].map((letter) => `<div class="box">${letter}</div>`).join('');
+  say(`Spell ${word}`);
+}
+
+// Names to choose from, without the ones just seen when there are others.
+function pickName(names, seen) {
+  const fresh = names.filter((name) => !seen.includes(name));
+  return pickOne(fresh.length ? fresh : names);
+}
+function dropName() {
+  // Never two friends with the same first letter at once.
+  const names = Object.keys(shows[world].friends).filter((name) => !friends.some((f) => f.keys[0] === letterOf(name)));
+  if (!names.length) return; // a small pack can have every letter on screen already
+  const name = pickName(names, caught.slice(-FRIENDS_PER_ROUND));
+  const keys = [...name].filter(isLetter).map(letterOf);
+  drop({ name, html: face(name), keys, need: lettersToType(keys.length) });
+}
+function dropWordLetter() {
+  const letter = word[dropped++].toUpperCase();
+  const seen = [...wordFriends, ...friends].map((f) => f.name);
+  // A friend from this show, or from any show, or just the letter when nobody's name starts with it.
+  for (const id of [world, 'all']) {
+    const names = Object.keys(shows[id].friends).filter((name) => letterOf(name) === letter);
+    if (!names.length) continue;
+    const name = pickName(names, seen);
+    return drop({ name, html: face(name, id), keys: [letter], need: 1 });
+  }
+  drop({ name: letter, html: `<div class="plain">${letter}</div>`, keys: [letter], need: 1 });
+}
+// Friends are drawn smaller when the playing field is small, as on a phone.
+const friendSize = () => Math.max(0.5, Math.min(1, field.clientWidth / 600, field.clientHeight / 330));
+function drop(friend) {
+  const count = Math.max(MAX_ON_SCREEN, Math.min(5, Math.floor(field.clientWidth / (180 * friendSize()))));
+  const lanes = Array.from({ length: count }, (_, i) => 0.02 + 0.96 * i / (count - 1)).filter((lane) => !friends.some((f) => f.lane === lane));
+  const el = document.createElement('div');
+  el.className = 'friend';
+  el.innerHTML = `<div class="bubble">${friend.html}<div class="letter"></div></div><div class="name"></div>`;
+  Object.assign(friend, { el, got: 0, lane: pickOne(lanes), arriving: 0, releasedAt: Infinity, y: 0 });
+  showLetters(friend);
+  field.append(el);
+  friends.push(friend);
+  sinceSpawn = 0;
+  play('appear');
+}
+// The big letter is the one to type now. In the name, typed letters are green and letters still to type are pink.
+function showLetters(friend) {
+  friend.letter = friend.keys[friend.got];
+  friend.el.querySelector('.letter').textContent = friend.letter;
+  friend.el.classList.toggle('typing', friend.got > 0);
+  let place = 0;
+  friend.el.querySelector('.name').innerHTML = [...friend.name].map((char) => {
+    const index = isLetter(char) ? place++ : Infinity;
+    if (index >= friend.need) return escapeHtml(char);
+    const look = index < friend.got ? 'typed' : index === friend.got && friend.need > 1 ? 'now' : '';
+    return `<b class="${look}">${escapeHtml(char)}</b>`;
+  }).join('');
+}
+
+// The friend to type next: the next letter of the word, or a half-typed name, or whoever is lowest.
+function nextFriend() {
+  if (saved.spelling) return friends[0]?.arriving === 1 ? friends[0] : null;
+  return friends.find((f) => f.got > 0)
+    || friends.filter((f) => f.arriving === 1).reduce((low, f) => (!low || f.y > low.y ? f : low), null);
+}
+
+// Called when a letter is let go. "at" is when it was pushed down.
+function press(letter, at) {
+  if (!playing || resting) return;
+  const started = saved.spelling ? friends[0] : friends.find((f) => f.got > 0);
+  const friend = started || friends.find((f) => f.letter === letter);
+  if (friend?.letter === letter) {
+    // A key pushed down before the friend had arrived does not count.
+    if (friend.releasedAt <= at) typeLetter(friend);
+    return;
+  }
+  // Wrong letter: nothing is lost, just point at the right one.
+  const next = nextFriend();
+  if (!next) return;
+  next.el.firstChild.animate([{ rotate: '-8deg' }, { rotate: '8deg' }, { rotate: '0deg' }], { duration: 180, iterations: 3 });
+  play('wrong');
+  say(`Find the letter ${next.letter}`);
+}
+function typeLetter(friend) {
+  friend.got++;
+  if (friend.got === friend.need) return catchFriend(friend);
+  play('letter', friend.got);
+  say(friend.keys[friend.got - 1]);
+  showLetters(friend);
+}
+
+function catchFriend(friend) {
+  friends.splice(friends.indexOf(friend), 1);
+  caught.push(friend.name);
+  play('catch');
+  if (saved.spelling) {
+    const box = $('tray').children[wordFriends.length];
+    wordFriends.push(friend);
+    flyTo(friend, box, () => {});
+    box.classList.add('full');
+    say(friend.name === friend.letter ? `${friend.letter}!` : `${friend.letter}! ${friend.name}!`);
+    if (wordFriends.length === word.length) {
+      resting = true;
+      finishTimer = setTimeout(showWord, 1700);
+    }
+    return;
+  }
+
+  const place = (caught.length - 1) % FRIENDS_PER_ROUND;
+  if (place === 0) emptyTray(); // infinite mode fills the tray again and again
+  const slot = $('tray').children[place];
+  slot.classList.add('full');
+  flyTo(friend, slot, () => { slot.innerHTML = friend.html; });
+  showScore();
+  const trayFull = place === FRIENDS_PER_ROUND - 1;
+  const start = friend.need === 1 ? `${friend.letter}! ` : '';
+  say(`${start}${friend.name}!${trayFull && saved.infinite ? ` You have ${caught.length} friends!` : ''}`);
+  if (trayFull && saved.infinite) play('win');
+  if (trayFull && !saved.infinite) endRound(1900);
+}
+function endRound(wait) {
+  playing = false;
+  for (const letter in keyButtons) keyButtons[letter].classList.remove('hint');
+  finishTimer = setTimeout(finish, wait);
+}
+
+// The whole word, with the friends who made it: Bingo, Oona, Indy, Nana, Grandma... boing!
+function showWord() {
+  spelled.push(word);
+  showScore();
+  $('wordDone').innerHTML = `<h2>${word}!</h2><div class="made">${wordFriends.map((f) =>
+    `<div><div class="picture">${f.html}</div><b>${escapeHtml(f.name[0])}</b>${escapeHtml(f.name.slice(1))}</div>`).join('')}</div>`;
+  $('wordDone').hidden = false;
+  play('win');
+  say(`${[...word.toUpperCase()].join(', ')}. ${word}!`);
+  finishTimer = setTimeout(() => {
+    if (!saved.infinite && spelled.length === WORDS_PER_ROUND) return endRound(0);
+    $('wordDone').hidden = true;
+    resting = false;
+    startWord();
+  }, 3500 + word.length * 500);
+}
+
+function flyTo(friend, target, landed) {
+  const from = friend.el.getBoundingClientRect();
+  const to = target.getBoundingClientRect();
+  const base = field.getBoundingClientRect();
+  const size = friendSize();
+  const x = from.left + from.width / 2;
+  const y = from.top + 75 * size; // the middle of the bubble
+  stars(x - base.left, y - base.top);
+  friend.el.remove();
+
+  // Fly above the whole page so the trip to the top is not cut off by the field.
+  const flyer = document.createElement('div');
+  flyer.style.cssText = `position:fixed;z-index:4;width:120px;height:120px;text-align:center;left:${x - 60}px;top:${y - 60}px`;
+  flyer.className = 'flyer';
+  flyer.innerHTML = friend.html;
+  document.body.append(flyer);
+  flyer.animate([
+    { transform: `scale(${size})` },
+    { transform: `scale(${size * 1.35})`, offset: 0.35 },
+    { transform: `translate(${to.left + to.width / 2 - x}px, ${to.top + to.height / 2 - y}px) scale(.3)` },
+  ], { duration: 900, easing: 'ease-in-out' }).onfinish = () => {
+    flyer.remove();
+    landed();
+    play('tray');
+  };
+}
+
+function stars(x, y) {
+  for (let i = 0; i < 12; i++) {
+    const star = document.createElement('div');
+    star.className = 'star';
+    star.style.left = `${x - 11}px`;
+    star.style.top = `${y - 11}px`;
+    star.innerHTML = `<svg viewBox="0 0 20 20"><path d="M10 0L13 7L20 8L15 13L16 20L10 16L4 20L5 13L0 8L7 7Z" fill="${['#ffd43b', '#ff6fa3', '#ffffff'][i % 3]}" stroke="#17324d"/></svg>`;
+    field.append(star);
+    const angle = (i / 12) * Math.PI * 2;
+    star.animate([
+      { transform: 'none', opacity: 1 },
+      { transform: `translate(${Math.cos(angle) * 130}px, ${Math.sin(angle) * 130}px) rotate(200deg)`, opacity: 0 },
+    ], { duration: 750, easing: 'ease-out' }).onfinish = () => star.remove();
+  }
+}
+
+function finish() {
+  $('party').innerHTML = saved.spelling
+    ? spelled.map((text) => `<div class="word">${text}</div>`).join('')
+    : caught.map((n) => `<div>${face(n)}<br>${escapeHtml(n)}</div>`).join('');
+  $('win').hidden = false;
+  play('win');
+  say(saved.spelling ? `You did it! You spelled ${WORDS_PER_ROUND} words!` : `You did it! You caught ${FRIENDS_PER_ROUND} friends!`);
+}
+
+let before = performance.now();
+function frame(now) {
+  const dt = Math.min((now - before) / 1000, 0.1);
+  before = now;
+  if (playing) {
+    moveSky(dt);
+    const seconds = SPEEDS[saved.speed][1];
+    const size = friendSize();
+    const fall = Math.max(field.clientHeight - 205 * size, 40);
+    sinceSpawn += dt;
+    const more = saved.spelling ? dropped < word.length : saved.infinite || caught.length + friends.length < FRIENDS_PER_ROUND;
+    if (more && friends.length < MAX_ON_SCREEN && (friends.length === 0 || sinceSpawn > seconds / 2.5)) {
+      if (saved.spelling) dropWordLetter(); else dropName();
+    }
+
+    const next = nextFriend();
+    for (const f of friends) {
+      const wasFalling = f.y < 1;
+      if (f.arriving < 1) {
+        f.arriving = Math.min(f.arriving + dt / ARRIVE_SECONDS, 1);
+        if (f.arriving === 1) f.releasedAt = performance.now();
+      } else f.y = Math.min(f.y + dt / seconds, 1); // 1 is the ground, where they wait
+      if (wasFalling && f.y === 1) play('land');
+      const sway = f.y < 1 ? Math.sin(now / 900 + f.lane * 9) * 8 : 0;
+      const x = f.lane * (field.clientWidth - 190 * size) + (10 + sway) * size;
+      f.el.style.transform = `translate(${x}px, ${8 * size + f.y * fall - 210 * size * (1 - f.arriving) ** 2}px) scale(${size})`;
+      f.el.classList.toggle('next', f === next);
+    }
+    for (const letter in keyButtons) keyButtons[letter].classList.toggle('hint', next?.letter === letter);
+    if (saved.spelling) [...$('tray').children].forEach((box, i) => box.classList.toggle('now', i === wordFriends.length));
+  }
+  requestAnimationFrame(frame);
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
+  const key = e.key.toUpperCase();
+  if (keyButtons[key]) pushed.push({ letter: key, at: performance.now() });
+  else if (playing && SPEEDS[Number(key) - 1]) setSpeed(Number(key) - 1);
+});
+document.addEventListener('keyup', (e) => {
+  // Letters count when they are let go, in the order they were pushed, so quick typing stays in order.
+  const index = pushed.findIndex((push) => push.letter === e.key.toUpperCase());
+  for (const push of pushed.splice(0, index + 1)) press(push.letter, push.at);
+});
+window.addEventListener('blur', () => { pushed = []; });
+$('home').onclick = $('pick').onclick = goHome;
+$('again').onclick = () => startRound(world);
+
+setSpeed(saved.speed);
+setInfinite(Boolean(saved.infinite));
+setSpelling(Boolean(saved.spelling));
+setAmount(AMOUNTS[saved.amount] ? saved.amount : 0);
+showToggles();
+setSky();
+setTune('menu');
+drawMenu();
+packStore('readonly', (store) => store.getAll()).then((stored) => {
+  packs = stored;
+  drawMenu();
+}).catch((error) => console.error('Picture packs could not be loaded', error));
+requestAnimationFrame(frame);
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js'); // lets it open without internet
+</script>
+</body>
+</html>
